@@ -132,6 +132,11 @@ export function createConfigurationBackupGateway(
           (!category.present && category.count !== 0)
         )
           throw invalid()
+      if (
+        result.hostAccessVmCount < result.hostAccess.length ||
+        result.hostAccess.some((vm) => vm.findingCount < vm.findings.length)
+      )
+        throw invalid()
       return result
     },
     async abort(uploadId, signal) {

@@ -19,6 +19,8 @@ const preview: ConfigurationBackupPreview = {
     disks: { present: false, count: 0, added: 0, replaced: 0 },
     networks: { present: true, count: 0, added: 0, replaced: 0 },
   },
+  hostAccess: [],
+  hostAccessVmCount: 0,
 }
 const done: Task = {
   id: 'backup-task',
@@ -164,3 +166,39 @@ it.each(['INTERNAL', 'COMMIT_UNCERTAIN', 'UNKNOWN'])(
     expect(model.canPreview.value).toBe(false)
   },
 )
+
+it('sends acceptHostAccess only when the preview listed host access and the user kept it', async () => {
+  const { model, gateway } = fixture()
+  gateway.preview.mockResolvedValue({
+    ...structuredClone(preview),
+    hostAccess: [
+      {
+        vmId: 'vm',
+        name: 'Imported',
+        replaces: true,
+        findings: [{ kind: 'extra_option', option: 'extra_options[0]', value: '--gdb' }],
+        findingCount: 1,
+      },
+    ],
+    hostAccessVmCount: 1,
+  })
+  await prepare(model)
+  model.acceptHostAccess.value = true
+  await model.commit()
+  expect(gateway.submit).toHaveBeenCalledWith(
+    expect.objectContaining({ acceptHostAccess: true }),
+    expect.any(AbortSignal),
+  )
+  expect(model.acceptHostAccess.value).toBe(false)
+})
+
+it('never sends a host access decision for a preview without findings', async () => {
+  const { model, gateway } = fixture()
+  await prepare(model)
+  model.acceptHostAccess.value = true
+  await model.commit()
+  expect(gateway.submit).toHaveBeenCalledWith(
+    { requestId: 'backup-request', uploadId: 'upload-id', previewToken: 'preview-token' },
+    expect.any(AbortSignal),
+  )
+})

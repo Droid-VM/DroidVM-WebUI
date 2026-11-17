@@ -2888,6 +2888,10 @@ export interface components {
             memoryMiB?: number;
             /** @description Untrusted package notes; render as plain text. */
             notes?: string;
+            /** @description The first findings in the package's VM. Removed on import unless operation.acceptHostAccess is true. */
+            hostAccess: components["schemas"]["HostAccessFinding"][];
+            /** @description All findings; at least the length of hostAccess. */
+            hostAccessCount: number;
         };
         PackageImportPlanRequest: {
             context: components["schemas"]["ServerContext"];
@@ -2912,6 +2916,8 @@ export interface components {
             networks: components["schemas"]["PackageImportNetworkChoice"][];
             /** @constant */
             confirmed: true;
+            /** @description Keep the host access options the plan listed. Absent or false removes them. */
+            acceptHostAccess?: boolean;
         };
         PackageImportRequest: {
             context: components["schemas"]["ServerContext"];
@@ -2931,6 +2937,9 @@ export interface components {
             vmId?: components["schemas"]["RequestId"];
             total: number;
             done: number;
+            hostAccessCount?: number;
+            /** @description Whether the listed host access options were kept. */
+            hostAccessAccepted?: boolean;
         };
         /** @description Actual configured quotas, not currently available space. maxTotalBytes is the aggregate upload reservation ceiling. Available storage is checked by the native service. */
         PackageTransferLimits: {
@@ -3013,6 +3022,9 @@ export interface components {
                 disks: components["schemas"]["ConfigurationBackupCategory"];
                 networks: components["schemas"]["ConfigurationBackupCategory"];
             };
+            /** @description Backup VMs whose options reach the host. A commit removes those options unless acceptHostAccess is true. */
+            hostAccess: components["schemas"]["ConfigurationBackupHostAccess"][];
+            hostAccessVmCount: number;
         };
         ConfigurationBackupResult: {
             completed: ("vms" | "disks" | "networks")[];
@@ -3050,6 +3062,8 @@ export interface components {
             uploadId: components["schemas"]["RequestId"];
             previewToken: components["schemas"]["RequestId"];
             requestId: components["schemas"]["RequestId"];
+            /** @description Keep the host access options the preview listed. Part of the request signature: reusing requestId with another decision is a conflict. */
+            acceptHostAccess?: boolean;
         };
         ConfigurationBackupStatusRequest: {
             context: components["schemas"]["ServerContext"];
@@ -3807,6 +3821,28 @@ export interface components {
             context: components["schemas"]["ServerContext"];
             hostId: components["schemas"]["RequestId"];
             receipt: components["schemas"]["TaskReceipt"] | null;
+        };
+        /** @description One VM option that reaches the host from the root VM process. Imports and restores remove these unless the request accepts them. */
+        HostAccessFinding: {
+            /**
+             * @description shared_dir: a host directory shared with the guest; environment_variable: set in the root VM process; extra_option: a raw crosvm/QEMU argument; serial_port: backed by a host file, socket or PTY path; boot_file: a host boot path the package does not supply.
+             * @enum {unknown}
+             */
+            kind: "shared_dir" | "environment_variable" | "extra_option" | "serial_port" | "boot_file";
+            /** @description Configuration key, for example shared_dirs[0] or boot.uefi.vars. */
+            option: string;
+            /** @description Bounded display text of the value; never a credential the browser must keep. */
+            value: string;
+            /** @description shared_dir only: the guest gets the directory with root rights (always under QEMU). */
+            rootAccess?: boolean;
+        };
+        ConfigurationBackupHostAccess: {
+            vmId: components["schemas"]["RequestId"];
+            name: string;
+            /** @description The backup row replaces an existing VM with this ID. */
+            replaces: boolean;
+            findings: components["schemas"]["HostAccessFinding"][];
+            findingCount: number;
         };
     };
     responses: {

@@ -68,6 +68,8 @@ export function createPackageImport(
     plan.value = null
     planRequestId.value = null
     activePlanRequest = null
+    // A decision covers only the findings of the plan it was made on.
+    draft.acceptHostAccess = false
     cancelReview()
   }
   const stopSource = watch(

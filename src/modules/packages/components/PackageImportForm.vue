@@ -13,6 +13,7 @@ import AppSelect from '../../../shared/ui/AppSelect.vue'
 import AppTextField from '../../../shared/ui/AppTextField.vue'
 import AppNotice from '../../../shared/ui/AppNotice.vue'
 import AppProgress from '../../../shared/ui/AppProgress.vue'
+import HostAccessFindings from '../../../shared/ui/HostAccessFindings.vue'
 import OperationTrackingNotice from '../../../shared/ui/OperationTrackingNotice.vue'
 const model = usePackageImport(),
   { t, locale } = useI18n()
@@ -193,6 +194,18 @@ function bytes(value: string) {
               {{ t('diskBytes', { value: bytes(boot.sizeBytes) }) }}
             </li>
           </ul>
+          <AppNotice
+            v-if="model.plan.value.hostAccessCount > 0"
+            tone="warning"
+            :title="t('hostAccessTitle')"
+            data-testid="package-import-host-access"
+          >
+            <p>{{ t('packageImportHostAccessHint') }}</p>
+            <HostAccessFindings
+              :findings="model.plan.value.hostAccess"
+              :total="model.plan.value.hostAccessCount"
+            />
+          </AppNotice>
         </section>
         <form v-if="!model.review.value" @submit.prevent="model.reviewDraft">
           <AppTextField
@@ -243,6 +256,12 @@ function bytes(value: string) {
             @click="model.resetNetworks"
             >{{ t('packageImportResetNetworks') }}</AppButton
           >
+          <AppCheckbox
+            v-if="model.plan.value.hostAccessCount > 0"
+            v-model="model.draft.acceptHostAccess"
+            data-testid="package-import-keep-host-access"
+            >{{ t('hostAccessKeep') }}</AppCheckbox
+          >
           <p v-if="!model.valid.value">{{ t('packageImportInvalid') }}</p>
           <AppButton
             type="submit"
@@ -267,6 +286,16 @@ function bytes(value: string) {
               >
             </li>
           </ul>
+          <p v-if="model.plan.value.hostAccessCount > 0">
+            {{
+              t(
+                model.review.value.operation.acceptHostAccess
+                  ? 'hostAccessWillKeep'
+                  : 'hostAccessWillRemove',
+                { count: model.plan.value.hostAccessCount },
+              )
+            }}
+          </p>
           <p>{{ t('packageImportConfirmHint') }}</p>
           <AppCheckbox v-model="model.acknowledged.value">{{
             t('packageImportConfirm')
@@ -342,6 +371,13 @@ function bytes(value: string) {
                 {{ t('packageImportRetained') }}: {{ result.retainedDirectory }}
               </p>
               <p v-if="result.recoveryRequired">{{ t('packageImportRecoveryHint') }}</p>
+              <p v-if="result.hostAccessCount">
+                {{
+                  t(result.hostAccessAccepted ? 'hostAccessKept' : 'hostAccessRemoved', {
+                    count: result.hostAccessCount,
+                  })
+                }}
+              </p>
               <AppLinkButton
                 v-if="result.registered && !result.registrationUncertain && result.vmId"
                 tone="tonal"

@@ -14,6 +14,7 @@ import AppNotice from '../../../shared/ui/AppNotice.vue'
 import AppCheckbox from '../../../shared/ui/AppCheckbox.vue'
 import OperationTrackingNotice from '../../../shared/ui/OperationTrackingNotice.vue'
 import AppProgress from '../../../shared/ui/AppProgress.vue'
+import HostAccessFindings from '../../../shared/ui/HostAccessFindings.vue'
 const model = useConfigurationBackup(),
   { t, locale } = useI18n(),
   handedOff = ref(false)
@@ -93,6 +94,35 @@ onBeforeUnmount(model.leave)
               <p v-else>{{ t('backupCategoryAbsent') }}</p>
             </section>
           </div>
+          <AppNotice
+            v-if="model.preview.value.hostAccessVmCount > 0"
+            tone="warning"
+            :title="t('hostAccessTitle')"
+          >
+            <p>{{ t('backupHostAccessHint') }}</p>
+            <section
+              v-for="vm in model.preview.value.hostAccess"
+              :key="vm.vmId"
+              class="host-access-vm"
+            >
+              <h4>
+                {{ vm.name || vm.vmId }}
+                <span v-if="vm.replaces"> · {{ t('backupHostAccessReplaces') }}</span>
+              </h4>
+              <HostAccessFindings :findings="vm.findings" :total="vm.findingCount" />
+            </section>
+            <p v-if="model.preview.value.hostAccessVmCount > model.preview.value.hostAccess.length">
+              {{
+                t('backupHostAccessMoreVms', {
+                  count:
+                    model.preview.value.hostAccessVmCount - model.preview.value.hostAccess.length,
+                })
+              }}
+            </p>
+            <AppCheckbox v-model="model.acceptHostAccess.value">{{
+              t('hostAccessKeep')
+            }}</AppCheckbox>
+          </AppNotice>
           <p>{{ t('backupOrderHint') }}</p>
           <AppCheckbox v-model="model.acknowledged.value">{{ t('backupConfirm') }}</AppCheckbox>
           <AppButton tone="primary" :disabled="!model.canCommit.value" @click="model.commit">{{
@@ -213,6 +243,10 @@ section,
 }
 .category {
   align-content: start;
+}
+.host-access-vm {
+  border: 0;
+  padding: 0;
 }
 input[type='file'] {
   width: 100%;

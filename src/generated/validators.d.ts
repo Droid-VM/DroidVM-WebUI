@@ -225,3 +225,5 @@ export const DiskDefaultResult: ValidateFunction<components['schemas']['DiskDefa
 export const SessionOptions: ValidateFunction<components['schemas']['SessionOptions']>
 export const TaskReceipt: ValidateFunction<components['schemas']['TaskReceipt']>
 export const TaskReceiptResponse: ValidateFunction<components['schemas']['TaskReceiptResponse']>
+export const HostAccessFinding: ValidateFunction<components['schemas']['HostAccessFinding']>
+export const ConfigurationBackupHostAccess: ValidateFunction<components['schemas']['ConfigurationBackupHostAccess']>

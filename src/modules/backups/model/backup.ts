@@ -26,7 +26,9 @@ export function createConfigurationBackup(
   const reading = ref(false),
     staging = ref(false),
     acknowledged = ref(false),
-    recoveryAcknowledged = ref(false)
+    recoveryAcknowledged = ref(false),
+    // Keep the host access options the preview listed; droidvmd removes them otherwise.
+    acceptHostAccess = ref(false)
   const reviewedFor = ref<string | null>(null)
   let controller: AbortController | undefined,
     generation = 0,
@@ -85,6 +87,7 @@ export function createConfigurationBackup(
   function clearConfirmation() {
     acknowledged.value = false
     recoveryAcknowledged.value = false
+    acceptHostAccess.value = false
   }
   async function release(id: string | null) {
     if (!id || !gateway) return
@@ -177,6 +180,10 @@ export function createConfigurationBackup(
       requestId: newId(),
       uploadId: uploadId.value,
       previewToken: preview.value.previewToken,
+      // Only a decision about findings the user was shown.
+      ...(acceptHostAccess.value && preview.value.hostAccessVmCount > 0
+        ? { acceptHostAccess: true }
+        : {}),
     }
     // The commit owns this upload now, including when its receipt is lost.
     uploadId.value = null
@@ -219,6 +226,7 @@ export function createConfigurationBackup(
     hasFile: computed(() => raw.value !== null),
     acknowledged,
     recoveryAcknowledged,
+    acceptHostAccess,
     entry,
     result,
     pending,

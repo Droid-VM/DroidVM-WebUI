@@ -103,7 +103,8 @@ export function createPackageImportGateway(
           ) ||
           [...plan.disks, ...plan.boots].some(
             (row) => BigInt(row.sizeBytes) > 9223372036854775807n,
-          ))
+          ) ||
+          plan.hostAccessCount < plan.hostAccess.length)
       )
         throw invalid()
     } else {

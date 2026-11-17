@@ -60,6 +60,8 @@ const plan: PackageImportPlan = {
   cpuCount: 2,
   memoryMiB: 1024,
   notes: '<b>plain text only</b>',
+  hostAccess: [],
+  hostAccessCount: 0,
 }
 function task(requestId: string, preview: boolean): Task {
   return {
@@ -293,4 +295,31 @@ it('validates normalized previews and refuses inconsistent registration receipts
   })
   await expect(gateway.find(request, signal)).rejects.toMatchObject({ code: 'context-changed' })
   expect(client.postJson).toHaveBeenCalledTimes(1)
+})
+
+it('keeps host access only on an explicit decision about findings the plan listed', () => {
+  const draft = { ...importDraft(), targetDirectory: '/imported', networks: initialNetworks(plan) }
+  const listed: PackageImportPlan = {
+    ...plan,
+    hostAccess: [
+      { kind: 'shared_dir', option: 'shared_dirs[0]', value: '/ -> host', rootAccess: true },
+    ],
+    hostAccessCount: 3,
+  }
+  expect(importOperation(draft, listed)).not.toHaveProperty('acceptHostAccess')
+  expect(importOperation({ ...draft, acceptHostAccess: true }, listed)?.acceptHostAccess).toBe(true)
+  // Nothing listed: there is no decision to send.
+  expect(importOperation({ ...draft, acceptHostAccess: true }, plan)).not.toHaveProperty(
+    'acceptHostAccess',
+  )
+})
+
+it('forgets a host access decision when a new plan is read', async () => {
+  const { model, gateway } = fixture()
+  await model.readPreview()
+  model.draft.acceptHostAccess = true
+  await model.readPreview()
+  expect(model.draft.acceptHostAccess).toBe(false)
+  expect(gateway.preview.submit).toHaveBeenCalledTimes(2)
+  model.dispose()
 })

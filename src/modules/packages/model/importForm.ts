@@ -9,8 +9,15 @@ export interface ImportDraft {
   source: string
   targetDirectory: string
   networks: PackageImportNetworkChoice[]
+  /** Keep the host access options the plan listed; droidvmd removes them otherwise. */
+  acceptHostAccess: boolean
 }
-export const importDraft = (): ImportDraft => ({ source: '', targetDirectory: '', networks: [] })
+export const importDraft = (): ImportDraft => ({
+  source: '',
+  targetDirectory: '',
+  networks: [],
+  acceptHostAccess: false,
+})
 export function initialNetworks(
   plan: DeepReadonly<PackageImportPlan>,
 ): PackageImportNetworkChoice[] {
@@ -45,6 +52,8 @@ export function importOperation(
     targetDirectory: draft.targetDirectory,
     networks: draft.networks.map((row) => ({ ...row })),
     confirmed: true,
+    // Only a decision about findings the user was shown; nothing listed means nothing to keep.
+    ...(draft.acceptHostAccess && plan.hostAccessCount > 0 ? { acceptHostAccess: true } : {}),
   }
 }
 export { validHostPath } from './hostPath'

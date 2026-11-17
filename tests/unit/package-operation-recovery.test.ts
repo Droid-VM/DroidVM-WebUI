@@ -72,6 +72,8 @@ const plan: PackageImportPlan = {
       conflictKind: 'uplink',
     },
   ],
+  hostAccess: [],
+  hostAccessCount: 0,
 }
 const exportPlan: PackageExportPlan = {
   context,

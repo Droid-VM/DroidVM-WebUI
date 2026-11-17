@@ -175,6 +175,8 @@ it('restores a backup receipt without the file, preview token, confirmation, or 
           { present: true, count: 0, added: 0, replaced: 0 },
         ]),
       ) as never,
+      hostAccess: [],
+      hostAccessVmCount: 0,
     })),
     submit: vi.fn(async () => {
       throw new Error('lost')
