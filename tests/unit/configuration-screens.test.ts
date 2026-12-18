@@ -70,3 +70,23 @@ it('validates active bindings, preserves unknown and inactive values, and leaves
     screenInactive(screenFields('gpu-0', {}).find((f) => f.path.at(-1) === 'enabled')!, {}),
   ).toBe(false)
 })
+
+it('treats a VNC mirror beside native on the GPU screen as the network output', () => {
+  const row: ConfigObject = {
+    screens: {
+      'gpu-0': { enabled: true, exporter: 'native', mirror: 'vnc', vnc: { port: 5900 } },
+      simplefb: { enabled: true, exporter: 'vnc', mirror: 'webrtc', vnc: { port: 5900 } },
+    },
+  }
+  const gpu = screenFields('gpu-0', row)
+  const byKey = (fields: typeof gpu, key: string) =>
+    fields.find((f) => f.path.slice(2).join('.') === key)!
+  expect(screenInactive(byKey(gpu, 'mirror'), row)).toBe(false)
+  expect(screenInactive(byKey(gpu, 'mirror_transport_cap'), row)).toBe(false)
+  expect(screenInactive(byKey(gpu, 'vnc.port'), row)).toBe(false)
+  expect(screenInactive(byKey(gpu, 'webrtc.port'), row)).toBe(true)
+  // simplefb never mirrors: no mirror field, and its own VNC exporter wins.
+  expect(screenFields('simplefb', row).some((f) => f.path[2] === 'mirror')).toBe(false)
+  // Both listeners claim 5900, so the mirror takes part in the port check.
+  expect(Object.values(screenIssues(row))).toContain('configVncPortConflict')
+})

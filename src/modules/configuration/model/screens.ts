@@ -15,6 +15,16 @@ export function webrtcTokenValid(text: string): boolean {
   return text.length <= 128 && /^[A-Za-z0-9._~-]*$/.test(text)
 }
 
+// The network output of a screen: its exporter, or the mirror beside a native exporter on the
+// GPU screen. Mirrors daemon command_common.h Screen::network().
+export function screenNetwork(id: string, screen: ConfigObject): string {
+  const exporter = token(screen.exporter)
+  if (exporter === 'vnc' || exporter === 'webrtc') return exporter
+  if (id !== 'gpu-0' || exporter !== 'native') return ''
+  const mirror = token(screen.mirror)
+  return mirror === 'vnc' || mirror === 'webrtc' ? mirror : ''
+}
+
 export function screenInactive(field: ConfigField, row: ConfigObject): boolean {
   if (field.path[0] !== 'screens') return false
   const screen = getPath(row, field.path.slice(0, 2))
@@ -22,14 +32,16 @@ export function screenInactive(field: ConfigField, row: ConfigObject): boolean {
   if (field.path[2] === 'enabled') return false
   if (screen.enabled !== true) return true
   const exporter = token(screen.exporter)
+  const network = screenNetwork(fieldText(field.path[1]), screen)
   if (field.path[2] === 'transport_cap') return !['native', 'vnc', 'webrtc'].includes(exporter)
+  if (field.path[2] === 'mirror') return field.path[1] !== 'gpu-0' || exporter !== 'native'
+  if (field.path[2] === 'mirror_transport_cap') return network === '' || network === exporter
   if (field.path[2] === 'vnc') {
-    if (exporter !== 'vnc' || (screen.vnc !== undefined && !object(screen.vnc))) return true
+    if (network !== 'vnc' || (screen.vnc !== undefined && !object(screen.vnc))) return true
     return field.path[3] === 'password' && getPath(screen, ['vnc', 'password_auth']) !== true
   }
   if (field.path[2] === 'webrtc') {
-    if (exporter !== 'webrtc' || (screen.webrtc !== undefined && !object(screen.webrtc)))
-      return true
+    if (network !== 'webrtc' || (screen.webrtc !== undefined && !object(screen.webrtc))) return true
     return field.path[3] === 'token' && getPath(screen, ['webrtc', 'token_auth']) === false
   }
   return false
@@ -48,7 +60,7 @@ export function screenIssues(row: ConfigObject): Record<string, MessageKey> {
     if (exporter === 'webrtc' && token(row.backend) === 'qemu')
       errors[prefix + 'exporter'] = 'configWebrtcCrosvmOnly'
     // VNC and WebRTC listeners draw from one port space.
-    const key = exporter === 'vnc' ? 'vnc' : exporter === 'webrtc' ? 'webrtc' : ''
+    const key = screenNetwork(id, screen)
     const listener = key ? screen[key] : undefined
     if (!key || !object(listener)) continue
     const host = listener.host
@@ -80,6 +92,13 @@ export function screenIssues(row: ConfigObject): Record<string, MessageKey> {
 
 export function screenFields(id: string, row: ConfigObject): ConfigField[] {
   const exporter = token(getPath(row, ['screens', id, 'exporter']))
+  const mirror = token(getPath(row, ['screens', id, 'mirror']))
+  const capLabels: Partial<Record<string, MessageKey>> = {
+    cpu: 'configTransportCpu',
+    gpu: 'configTransportGpu',
+    zero: 'configTransportZero',
+    'gpu-hw': 'configTransportHardware',
+  }
   const field = (
     key: string,
     label: MessageKey,
@@ -110,14 +129,27 @@ export function screenFields(id: string, row: ConfigObject): ConfigField[] {
                 : ['cpu', 'gpu']
               : [],
       disabledOptions: ['zero'],
-      optionLabels: {
-        cpu: 'configTransportCpu',
-        gpu: 'configTransportGpu',
-        zero: 'configTransportZero',
-        'gpu-hw': 'configTransportHardware',
-      },
+      optionLabels: capLabels,
       hint: 'configTransportHint',
     }),
+    ...(id === 'gpu-0'
+      ? [
+          field('mirror', 'configDisplayMirror', 'select', {
+            options: ['none', 'vnc', 'webrtc'],
+            hint: 'configMirrorHint',
+            optionLabels: {
+              none: 'configExporterNone',
+              vnc: 'configExporterVnc',
+              webrtc: 'configExporterWebrtc',
+            },
+          }),
+          field('mirror_transport_cap', 'configMirrorTransportCap', 'select', {
+            options: mirror === 'vnc' ? ['cpu', 'gpu', 'gpu-hw'] : ['cpu', 'gpu-hw'],
+            optionLabels: capLabels,
+            hint: 'configTransportHint',
+          }),
+        ]
+      : []),
     field('input_enabled', 'configScreenInput', 'boolean'),
     field('width', 'configScreenWidth', 'number', { min: 320, max: 8192 }),
     field('height', 'configScreenHeight', 'number', { min: 320, max: 8192 }),
