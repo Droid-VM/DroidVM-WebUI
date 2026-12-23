@@ -1,6 +1,11 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
-async function openDisks(page: Page, request: APIRequestContext, extra: object[] = []) {
+async function openDisks(
+  page: Page,
+  request: APIRequestContext,
+  extra: object[] = [],
+  capabilities: string[] = [],
+) {
   let context = { daemonEpoch: '', sessionId: '' }
   const disk = {
     id: 'system-disk',
@@ -14,7 +19,7 @@ async function openDisks(page: Page, request: APIRequestContext, extra: object[]
     const response = await route.fetch()
     const data = await response.json()
     if (data.server) {
-      data.server.capabilities.push('disks.list.v1', 'disks.inspect.v1')
+      data.server.capabilities.push('disks.list.v1', 'disks.inspect.v1', ...capabilities)
       context = { daemonEpoch: data.server.daemonEpoch, sessionId: data.id }
     }
     await route.fulfill({ response, json: data })
@@ -113,4 +118,39 @@ test('overlay disks are listed under their backing disk', async ({ page, request
   const parent = (await cards.nth(0).boundingBox())!
   const child = (await cards.nth(1).boundingBox())!
   expect(child.x).toBeGreaterThan(parent.x)
+})
+
+test('a disk menu is neither clipped by its card nor covered by the next one', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openDisks(
+    page,
+    request,
+    [
+      {
+        id: 'overlay-disk',
+        name: 'Debian 增量盘',
+        path: '/data/droidvm/disks/debian-overlay.qcow2',
+        parentId: 'system-disk',
+        backing: false,
+        selectable: true,
+      },
+    ],
+    ['disks.operations.v1'],
+  )
+  const card = page.locator('.resource-card').nth(0)
+  await card.locator('.app-menu > summary').click()
+  const items = card.getByRole('menuitem')
+  expect(await items.count()).toBeGreaterThan(1)
+  for (const item of await items.all()) {
+    const onTop = await item.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      return document
+        .elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        ?.isSameNode(node)
+    })
+    expect(onTop, (await item.textContent())!.trim()).toBe(true)
+  }
 })
