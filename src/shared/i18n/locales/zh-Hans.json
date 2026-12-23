@@ -1701,6 +1701,7 @@
   "graphicVmStopped": "虚拟机未运行",
   "terminalHistory": "未运行 · 历史日志",
   "windowsToolsTitle": "Windows 工具",
+  "windowsToolsErrMissingGpt": "该磁盘缺少 GPT 分区表（可能是空白盘或尚未初始化的磁盘）。",
   "windowsToolsSubtitle": "基于 wintool 的离线 Windows 安装、UUP 目录查询与已停止磁盘维护。",
   "windowsToolsInstallHeading": "离线安装 Windows",
   "windowsToolsSourcePath": "宿主 ISO / WIM / ESD 路径",

@@ -1701,6 +1701,7 @@
   "graphicVmStopped": "The VM is not running",
   "terminalHistory": "Not running · log history",
   "windowsToolsTitle": "Windows tools",
+  "windowsToolsErrMissingGpt": "No GPT partition table found on this disk (blank or uninitialized disk).",
   "windowsToolsSubtitle": "Offline Windows installation, UUP catalog query, and stopped disk servicing powered by wintool.",
   "windowsToolsInstallHeading": "Offline Windows installation",
   "windowsToolsSourcePath": "ISO / WIM / ESD path on host",
