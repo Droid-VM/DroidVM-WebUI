@@ -120,6 +120,35 @@ test('overlay disks are listed under their backing disk', async ({ page, request
   expect(child.x).toBeGreaterThan(parent.x)
 })
 
+test('a disk menu near the bottom stays between the app bar and the navigation bar', async ({
+  page,
+  request,
+}) => {
+  for (const height of [844, 520, 380]) {
+    await page.setViewportSize({ width: 390, height })
+    if (height === 844) await openDisks(page, request, [], ['disks.operations.v1'])
+    const card = page.locator('.resource-card').nth(0)
+    // Put the card right above the navigation bar, as the last one of a long list is.
+    await card.evaluate((node) => {
+      const spacer = document.getElementById('spacer') ?? document.createElement('div')
+      spacer.id = 'spacer'
+      spacer.style.height = '0'
+      node.parentElement!.insertBefore(spacer, node)
+      const bar = document.querySelector('.rail')!.getBoundingClientRect().top
+      spacer.style.height = `${Math.max(0, bar - node.getBoundingClientRect().bottom - 8)}px`
+    })
+    await card.locator('.app-menu > summary').click()
+    const menu = (await card.getByRole('menu').boundingBox())!
+    const top = (await page.locator('.topbar').boundingBox())!
+    const bottom = (await page.locator('.rail').boundingBox())!
+    expect(menu.y).toBeGreaterThanOrEqual(top.y + top.height)
+    expect(menu.y + menu.height).toBeLessThanOrEqual(bottom.y)
+    await expect(card.getByRole('menuitem').last()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(card.getByRole('menu')).toBeHidden()
+  }
+})
+
 test('a disk menu is neither clipped by its card nor covered by the next one', async ({
   page,
   request,
