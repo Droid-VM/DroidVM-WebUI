@@ -837,7 +837,6 @@
   "configForwardSnatDisabled": "SNAT for this address family is disabled on the VLAN. Forwarding is unavailable; existing rules are preserved.",
   "configLeaseOffsetRange": "The offset is outside the usable subnet range. Network addresses and IPv4 broadcast addresses cannot be used.",
   "configLeaseOffsetGateway": "This offset conflicts with the VLAN gateway.",
-  "configLeaseOffsetPool": "This offset falls inside the dynamic DHCP pool. Choose an address outside the pool.",
   "configForwards4": "IPv4 forwarding · adapter",
   "configForwards6": "IPv6 forwarding · adapter",
   "configForwardsHint": "Enter a port such as 80 or a range such as 8000-8010. Host and guest ranges must have equal lengths. Disabling a lease preserves its rules.",

@@ -837,7 +837,6 @@
   "configForwardSnatDisabled": "此 VLAN 未启用该地址族的 SNAT，端口转发暂不可用；已有规则会保留。",
   "configLeaseOffsetRange": "地址偏移超出子网可用范围，不能使用网络地址或 IPv4 广播地址。",
   "configLeaseOffsetGateway": "此地址偏移与 VLAN 网关冲突。",
-  "configLeaseOffsetPool": "此地址偏移位于 DHCP 动态地址池内，请使用池外地址。",
   "configForwards4": "IPv4 端口转发 · 网卡",
   "configForwards6": "IPv6 端口转发 · 网卡",
   "configForwardsHint": "端口可填写 80 或 8000-8010，宿主与客户机范围长度必须相同。停用租约会保留转发规则。",
