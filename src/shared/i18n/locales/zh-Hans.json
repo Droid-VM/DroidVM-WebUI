@@ -1008,6 +1008,8 @@
   "configControllerId": "控制器 ID",
   "configUsb2Ports": "USB 2.0 端口数量",
   "configUsb3Ports": "USB 3.0 端口数量",
+  "configUsbInput": "使用 USB 键盘鼠标",
+  "configUsbInputHint": "给没有 VirtIO 驱动的客户机用，例如 Windows 及其安装程序。整台虚拟机共用一个设备，取代 VirtIO 的键盘和鼠标，占用一个 USB 2.0 端口。以第一个控制器的设置为准。",
   "configSoundBuffer": "音频缓冲",
   "configSoundUnderrun": "音频欠载处理",
   "configSerialPorts": "串口",

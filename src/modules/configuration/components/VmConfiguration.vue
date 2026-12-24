@@ -214,8 +214,9 @@ function attachDisk(value: DiskResource) {
           getPath(draft.value, ['disks', String(replacement.value.index), 'bus']),
         ).toLowerCase()
       : ''
-    if (/\.iso$/i.test(value.path)) fields.bus = 'cdrom'
-    else if (bus === 'cdrom') fields.bus = 'virtio'
+    const optical = bus === 'cdrom' || bus === 'usb_cdrom'
+    if (/\.iso$/i.test(value.path)) fields.bus = optical ? bus : 'cdrom'
+    else if (optical) fields.bus = 'virtio'
     void mutateAttachment(replacement.value, { type: 'replace', fields })
     return
   }
