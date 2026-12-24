@@ -25,7 +25,8 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
   const baseline = shallowRef<ConfigObject | null>(null),
     draft = shallowRef<ConfigObject | null>(null)
   const observed = shallowRef<ConfigObject[]>([]),
-    target = ref<string | null>(null)
+    target = ref<string | null>(null),
+    proposed = ref<string | null>(null)
   const buffers = ref<Record<string, string>>({}),
     invalid = ref<Record<string, boolean>>({})
   const problem = ref<ApiProblem | null>(null),
@@ -41,12 +42,10 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
   const entry = computed(() => operations.entries.value[key] ?? null)
   const pending = computed(() => !!entry.value && entry.value.state !== 'done')
   const busy = computed(() => loading.value || staging.value || pending.value)
-  const dirty = computed(
-    () =>
-      !!draft.value &&
-      (Object.values(invalid.value).some(Boolean) ||
-        encodeDocument(draft.value) !== encodeDocument(baseline.value)),
-  )
+  const differs = (from: string) =>
+    !!draft.value &&
+    (Object.values(invalid.value).some(Boolean) || encodeDocument(draft.value) !== from)
+  const dirty = computed(() => differs(encodeDocument(baseline.value)))
   const issues = computed(() =>
     draft.value
       ? [
@@ -66,7 +65,12 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
       !blocked.value,
   )
   const canSave = computed(() => editable.value && dirty.value && !issues.value.length)
-  const protectedDraft = computed(() => dirty.value || staging.value || pending.value)
+  // A new network can be saved as it is proposed, but only one that was changed is worth keeping
+  // when its page is left: a kept draft stands in the way of editing every other network.
+  const protectedDraft = computed(
+    () =>
+      (proposed.value ? differs(proposed.value) : dirty.value) || staging.value || pending.value,
+  )
 
   async function read(replace: boolean) {
     if (!gateway || loading.value || !operations.supported.value || !target.value) return false
@@ -91,6 +95,7 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
           throw new ApiError('conflict', 'Network is no longer available')
         baseline.value = row ? cloneConfiguration(row) : null
         draft.value = row ? cloneConfiguration(row) : newNetwork(rows)
+        proposed.value = row ? null : encodeDocument(draft.value)
         buffers.value = {}
         invalid.value = {}
         blocked.value = false
