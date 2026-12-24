@@ -174,9 +174,13 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
     loading.value = staging.value = false
     operations.pause()
   }
-  function reset(preserveTracking = false) {
+  /** Puts the draft away; [ended] when the session goes too, whose tracking then stays. */
+  function reset(ended = false) {
     pause()
-    operations.reset(preserveTracking)
+    operations.reset(ended)
+    // The same session may open another network: without this its save would go nowhere.
+    if (ended) identity = null
+    else if (identity) operations.bind(identity)
     baseline.value = draft.value = null
     observed.value = []
     buffers.value = {}
@@ -184,7 +188,6 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
     target.value = null
     problem.value = null
     blocked.value = saved.value = false
-    identity = null
   }
   return {
     draft: readonly(draft),
@@ -220,10 +223,7 @@ export function createNetworkEditor(gateway?: NetworkConfigurationGateway, newId
       }
       if (target.value === id && draft.value) return true
       if (protectedDraft.value) return false
-      const previousIdentity = identity
       reset()
-      identity = previousIdentity
-      if (identity) operations.bind(identity)
       target.value = id
       return reload()
     },
