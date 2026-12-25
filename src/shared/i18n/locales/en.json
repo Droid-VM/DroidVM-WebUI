@@ -1008,6 +1008,8 @@
   "configControllerId": "Controller ID",
   "configUsb2Ports": "USB 2.0 port count",
   "configUsb3Ports": "USB 3.0 port count",
+  "configUsbInput": "USB keyboard and mouse",
+  "configUsbInputHint": "For a guest without VirtIO drivers, such as Windows and its installer. One device for the whole VM in place of the VirtIO keyboards and mice, on one USB 2.0 port. The first controller's setting counts.",
   "configSoundBuffer": "Audio buffer",
   "configSoundUnderrun": "Audio underrun handling",
   "configSerialPorts": "Serial ports",

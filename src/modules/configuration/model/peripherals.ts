@@ -431,6 +431,7 @@ export function peripheralSections(row: ConfigObject): PeripheralSection[] {
           field(prefix, 'id', 'configControllerId', 'text', { readonly: true }),
           field(prefix, 'usb2_ports', 'configUsb2Ports', 'number', { min: 0, max: 15 }),
           field(prefix, 'usb3_ports', 'configUsb3Ports', 'number', { min: 0, max: 15 }),
+          field(prefix, 'usb_input', 'configUsbInput', 'boolean', { hint: 'configUsbInputHint' }),
         )
         section.hint =
           token(row.backend) === 'crosvm' ? 'configXhciCrosvmHint' : 'configXhciRulesHint'

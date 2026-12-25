@@ -38,7 +38,7 @@ const at = (prefix: string[], fields: ConfigField[]) =>
 const diskFields = [
   field('path', 'configDiskPath', 'text', { required: true }),
   field('bus', 'configDiskBus', 'select', {
-    options: ['virtio', 'scsi', 'pmem', 'pflash', 'cdrom'],
+    options: ['virtio', 'scsi', 'pmem', 'pflash', 'cdrom', 'usb_cdrom'],
   }),
   field('readonly', 'configReadonly', 'boolean'),
 ]

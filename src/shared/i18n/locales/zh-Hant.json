@@ -1008,6 +1008,8 @@
   "configControllerId": "控制器 ID",
   "configUsb2Ports": "USB 2.0 連接埠數量",
   "configUsb3Ports": "USB 3.0 連接埠數量",
+  "configUsbInput": "使用 USB 鍵盤滑鼠",
+  "configUsbInputHint": "給沒有 VirtIO 驅動的客體用，例如 Windows 和它的安裝程式。整台 VM 共用一個裝置，取代 VirtIO 的鍵盤和滑鼠，佔用一個 USB 2.0 連接埠。以第一個控制器的設定為準。",
   "configSoundBuffer": "音訊緩衝",
   "configSoundUnderrun": "音訊欠載處理",
   "configSerialPorts": "序列埠",
